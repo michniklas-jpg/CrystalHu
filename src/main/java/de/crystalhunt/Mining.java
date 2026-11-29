@@ -6,7 +6,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -163,8 +162,6 @@ final class Mining implements Listener {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) return;
 
         if (plugin.items().isCrate(item)) {
-            e.setUseItemInBlock(Event.Result.DENY);
-            e.setUseInteractedBlock(Event.Result.DENY);
             e.setCancelled(true);
             if (e.getHand() != EquipmentSlot.HAND) return;
             Player p = e.getPlayer();
