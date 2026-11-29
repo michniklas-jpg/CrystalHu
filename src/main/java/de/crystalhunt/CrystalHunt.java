@@ -62,6 +62,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
     private Claims claims;
     private CraftItems craftItems;
     private Luck luck;
+    private Live live;
     private BukkitTask saveTask;
 
     private final Map<String, Long> boardTime = new HashMap<>();
@@ -86,6 +87,8 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         claims = new Claims(this);
         craftItems = new CraftItems(this);
         luck = new Luck(this);
+        live = new Live(this);
+        live.load();
         loadSettings();
         store.loadAll();
         claims.load();
@@ -96,10 +99,14 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         Bukkit.getPluginManager().registerEvents(gui, this);
         Bukkit.getPluginManager().registerEvents(claims, this);
         Bukkit.getPluginManager().registerEvents(luck, this);
-        for (String c : new String[]{"claimchunk", "chunk"}) {
+        for (String c : new String[]{"claimchunk", "chunk", "live", "linklive"}) {
             if (getCommand(c) != null) {
-                getCommand(c).setExecutor(claims);
-                getCommand(c).setTabCompleter(claims);
+                if (c.equals("live") || c.equals("linklive")) {
+                    getCommand(c).setExecutor(this);
+                } else {
+                    getCommand(c).setExecutor(claims);
+                    getCommand(c).setTabCompleter(claims);
+                }
             }
         }
         if (getCommand("crystal") != null) {
@@ -406,6 +413,9 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (cmd.getName().equalsIgnoreCase("live") || cmd.getName().equalsIgnoreCase("linklive")) {
+            return live.command(sender, cmd, args);
+        }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         boolean admin = sender.hasPermission("crystalhunt.admin");
 
@@ -650,6 +660,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
+        if (!cmd.getName().equalsIgnoreCase("crystal")) return Collections.emptyList();
         boolean admin = sender.hasPermission("crystalhunt.admin");
         List<String> out = new ArrayList<>();
         String cur = args[args.length - 1].toLowerCase(Locale.ROOT);

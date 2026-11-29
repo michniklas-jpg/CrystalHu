@@ -469,6 +469,10 @@ crafting:
         shape: ["LBL", "M M"]
         ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_BOOTS" }
 
+# Live-Link: /linklive <Link> (Admin) speichert ihn, /live schickt ihn an alle
+live:
+  cooldown-seconds: 60     # Wartezeit zwischen zwei /live (Admins ausgenommen)
+
 # ============================================================
 #  Chunk-Claims (/claimchunk, /chunk)
 # ============================================================
@@ -570,3 +574,11 @@ messages:
   usage-item: "&cBenutzung: &f/crystalhunt item <Spieler> <Item>"
   item-given: "&a{item} &7an &f{player} &7gegeben."
   unknown-item: "&cUnbekanntes Item: &f{item}"
+  linklive-usage: "&cBenutzung: &f/linklive <Link>"
+  linklive-invalid: "&cDas ist kein gültiger Link. Er muss mit &fhttps:// &coder &fhttp:// &cbeginnen."
+  linklive-set: "&aLive-Link gespeichert: &b{link}"
+  live-no-link: "&cEs ist noch kein Link gesetzt. Admin: &f/linklive <Link>"
+  live-cooldown: "&cBitte warte noch &f{seconds} &cSekunden."
+  live-broadcast: "&8[&c&l● LIVE&8] &f{player} &7ist jetzt live! &eKlicke hier: "
+  live-title: "&c&l● LIVE"
+  live-subtitle: "&f{player} &7ist jetzt live!"

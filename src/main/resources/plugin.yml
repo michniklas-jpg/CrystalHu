@@ -1,5 +1,5 @@
 name: CrystalHunt
-version: 1.1.0
+version: 1.2.0
 main: de.crystalhunt.CrystalHunt
 api-version: '26.3'
 author: Claude
@@ -9,6 +9,12 @@ commands:
     description: Crystal Hunt Hauptmenü und Befehle
     usage: /crystal [shop|stats|top|title|particle|recipes|luck|reload|give|item|coins|admin]
     aliases: [crystals, crystalhunt]
+  live:
+    description: Schickt den Live-Link an alle
+    usage: /live
+  linklive:
+    description: Setzt den Live-Link
+    usage: /linklive <Link>
   claimchunk:
     description: Claimt den Chunk, in dem du stehst
     usage: /claimchunk
@@ -18,6 +24,9 @@ commands:
     usage: /chunk <settings|trust|untrust|trusted|unclaim|list|info|border>
     aliases: [chunks]
 permissions:
+  crystalhunt.live:
+    description: /live benutzen
+    default: op
   crystalhunt.claim:
     description: Chunks claimen und verwalten
     default: true
