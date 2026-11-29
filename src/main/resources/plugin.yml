@@ -1,0 +1,18 @@
+name: CrystalHunt
+version: 1.0.0
+main: de.crystalhunt.CrystalHunt
+api-version: '26.3'
+author: Claude
+description: Kristalle beim Erzabbau finden, sammeln, verkaufen und upgraden.
+commands:
+  crystal:
+    description: Crystal Hunt Hauptmenü und Befehle
+    usage: /crystal [shop|stats|top|title|particle|reload|give|coins|admin]
+    aliases: [crystals, crystalhunt]
+permissions:
+  crystalhunt.use:
+    description: Kristalle finden und das Menü benutzen
+    default: true
+  crystalhunt.admin:
+    description: Admin-Befehle
+    default: op
