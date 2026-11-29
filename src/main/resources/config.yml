@@ -2,6 +2,9 @@
 #  CrystalHunt - Konfiguration   (Farben mit &, z. B. &b = Aqua)
 # ============================================================
 
+# Server-Resource-Pack (Item-Modelle und Menü-Hintergrund). false = aus
+resource-pack: true
+
 # Währung (intern, wird beim Verkauf von Kristallen verdient)
 currency:
   name: "Crystal-Coins"
@@ -56,7 +59,7 @@ crystals:
     name: "Common Crystal"
     color: "&f"
     material: QUARTZ
-    item-model: ""
+    item-model: "serverpack:crystal_common"
     glow: false
     chance: 50
     value: 10
@@ -78,7 +81,7 @@ crystals:
     name: "Uncommon Crystal"
     color: "&a"
     material: EMERALD
-    item-model: ""
+    item-model: "serverpack:crystal_uncommon"
     glow: false
     chance: 28
     value: 25
@@ -100,7 +103,7 @@ crystals:
     name: "Rare Crystal"
     color: "&9"
     material: LAPIS_LAZULI
-    item-model: ""
+    item-model: "serverpack:crystal_rare"
     glow: true
     chance: 14
     value: 75
@@ -122,7 +125,7 @@ crystals:
     name: "Epic Crystal"
     color: "&5"
     material: AMETHYST_SHARD
-    item-model: ""
+    item-model: "serverpack:crystal_epic"
     glow: true
     chance: 6
     value: 200
@@ -144,7 +147,7 @@ crystals:
     name: "Legendary Crystal"
     color: "&6"
     material: GOLD_NUGGET
-    item-model: ""
+    item-model: "serverpack:crystal_legendary"
     glow: true
     chance: 1.8
     value: 750
@@ -166,7 +169,7 @@ crystals:
     name: "Mythic Crystal"
     color: "&c"
     material: RED_DYE
-    item-model: ""
+    item-model: "serverpack:crystal_mythic"
     glow: true
     chance: 0.2
     value: 3000
@@ -258,6 +261,7 @@ rewards:
     broadcast: true
     message: "&7Belohnung: &b&lCrystal Pickaxe &7- ein Werkzeug aus purem Kristall!"
     item:
+      item-model: "serverpack:crystal_pickaxe"
       material: DIAMOND_PICKAXE
       name: "&b&lCrystal Pickaxe"
       lore:
@@ -290,6 +294,7 @@ rewards:
     type: ITEM
     message: "&7Belohnung: &5Mystery Crate &7(Rechtsklick zum Öffnen)"
     item:
+      item-model: "serverpack:mystery_crate"
       material: ENDER_CHEST
       name: "&5&lMystery Crate"
       lore:
@@ -335,6 +340,7 @@ rewards:
     broadcast: true
     message: "&7Seltenes Kosmetik-Item: &6Kristall-Krone"
     item:
+      item-model: "serverpack:crystal_crown"
       material: GOLDEN_HELMET
       name: "&6&lKristall-Krone"
       lore:
@@ -355,6 +361,134 @@ mystery-crate:
 # ------------------------------------------------------------
 #  Nachrichten (der Präfix wird automatisch vorangestellt)
 # ------------------------------------------------------------
+# ============================================================
+#  Glücks-Event: /crystalhunt luck start <Minuten> [Faktor]
+# ============================================================
+luck:
+  default-factor: 2        # Faktor, wenn keiner angegeben wird
+  max-factor: 50
+  max-minutes: 720
+  max-chance-percent: 75   # Obergrenze der Drop-Chance, solange das Event läuft (sonst drop.max-chance-percent)
+  find-cap-multiplier: 3   # Funde pro Minute werden währenddessen mit diesem Wert multipliziert
+
+# ============================================================
+#  Crystal-Schmiede: Items, die am Handwerkstisch aus Kristallen gecraftet werden
+#  Zutaten: "crystal:<id>" (ein Kristall aus "crystals") oder ein Material-Name.
+#  shape: bis zu 3 Zeilen mit je 1-3 Zeichen, Leerzeichen = leer. chance-bonus = + Prozent Drop-Chance
+#  (in der Hand oder als Rüstung getragen, Rüstungsteile addieren sich).
+# ============================================================
+crafting:
+  enabled: true
+  items:
+    crystal_sword:
+      material: NETHERITE_SWORD
+      name: "&b&lCrystal-Schwert"
+      lore:
+        - "&7Geschmiedet aus Mythic- und Legendary-Kristallen."
+      enchants: { sharpness: 7, sweeping_edge: 3, looting: 4, fire_aspect: 2, unbreaking: 5, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: [" M ", "LBL", " M "]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_SWORD" }
+    crystal_pickaxe_forged:
+      material: NETHERITE_PICKAXE
+      name: "&b&lCrystal-Spitzhacke"
+      lore:
+        - "&7Findet mehr Kristalle."
+      enchants: { efficiency: 8, fortune: 4, unbreaking: 5, mending: 1 }
+      glow: true
+      chance-bonus: 1.5
+      recipe:
+        shape: [" M ", "LBL", " M "]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_PICKAXE" }
+    crystal_axe:
+      material: NETHERITE_AXE
+      name: "&b&lCrystal-Axt"
+      lore:
+        - "&7Fällt Bäume und Gegner."
+      enchants: { efficiency: 8, sharpness: 6, unbreaking: 5, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: [" M ", "LBL", " M "]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_AXE" }
+    crystal_shovel:
+      material: NETHERITE_SHOVEL
+      name: "&b&lCrystal-Schaufel"
+      lore:
+        - "&7Gräbt in Rekordzeit."
+      enchants: { efficiency: 8, unbreaking: 5, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: [" M ", "LBL", " M "]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_SHOVEL" }
+    crystal_helmet:
+      material: NETHERITE_HELMET
+      name: "&b&lCrystal-Helm"
+      lore:
+        - "&7Rüstung aus purem Kristall."
+      enchants: { protection: 5, unbreaking: 5, respiration: 3, aqua_affinity: 1, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: ["MLM", "LBL"]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_HELMET" }
+    crystal_chestplate:
+      material: NETHERITE_CHESTPLATE
+      name: "&b&lCrystal-Brustplatte"
+      lore:
+        - "&7Rüstung aus purem Kristall."
+      enchants: { protection: 5, unbreaking: 5, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: ["MLM", "LBL", "MLM"]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_CHESTPLATE" }
+    crystal_leggings:
+      material: NETHERITE_LEGGINGS
+      name: "&b&lCrystal-Hose"
+      lore:
+        - "&7Rüstung aus purem Kristall."
+      enchants: { protection: 5, unbreaking: 5, swift_sneak: 3, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: ["MLM", "LBL", "M M"]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_LEGGINGS" }
+    crystal_boots:
+      material: NETHERITE_BOOTS
+      name: "&b&lCrystal-Schuhe"
+      lore:
+        - "&7Rüstung aus purem Kristall."
+      enchants: { protection: 5, unbreaking: 5, feather_falling: 4, depth_strider: 3, mending: 1 }
+      glow: true
+      chance-bonus: 0.5
+      recipe:
+        shape: ["LBL", "M M"]
+        ingredients: { M: "crystal:mythic", L: "crystal:legendary", B: "NETHERITE_BOOTS" }
+
+# ============================================================
+#  Chunk-Claims (/claimchunk, /chunk)
+# ============================================================
+claims:
+  enabled: true
+  base-price: 500          # Preis des ersten Chunks (in Crystal-Coins)
+  price-increase: 250      # jeder weitere Chunk kostet so viel mehr (1. = 500, 2. = 750, 3. = 1000 ...)
+  max-claims: 30           # maximale Chunks pro Spieler
+  refund-percent: 50       # Rückerstattung beim Freigeben (% vom Preis des zuletzt geclaimten Chunks)
+  worlds: []               # leer = alle Welten, sonst z. B. [world]
+  enter-messages: true     # Hinweis in der Actionbar beim Betreten/Verlassen
+  border-particle: END_ROD
+  # Standard der Chunk-Schalter für neue Claims. true = erlaubt (wie ohne Schutz), false = geschützt
+  defaults:
+    creeper: false
+    explosions: false
+    fire: false
+    pvp: false
+    mobs: true
+
 messages:
   prefix: "&8[&bCrystalHunt&8] "
   actionbar-found: "{crystal} &7gefunden!"
@@ -388,3 +522,51 @@ messages:
   particle-set: "&aPartikel-Effekt gesetzt: &f{id}"
   crate-opened: "&7Mystery Crate geöffnet! Inhalt: {loot}"
   crate-empty: "&cDie Mystery Crate ist leer (Config prüfen)."
+  claim-disabled: "&cChunk-Claims sind ausgeschaltet."
+  claim-world: "&cIn dieser Welt kannst du keine Chunks claimen."
+  claim-success: "&aChunk &f{x}, {z} &ageclaimt für &6{price} {currency}&a. Dein nächster Chunk kostet &6{next} {currency}&a."
+  claim-too-expensive: "&cDieser Chunk kostet &6{price} {currency}&c. Dir fehlen &6{missing} {currency}&c."
+  claim-limit: "&cDu hast das Limit von &f{max} &cChunks erreicht."
+  claim-own: "&eDieser Chunk gehört dir schon."
+  claim-taken: "&cDieser Chunk gehört &f{owner}&c."
+  claim-denied: "&cDieser Bereich gehört &f{owner}&c."
+  claim-no-pvp: "&cPvP ist in diesem Chunk ausgeschaltet."
+  claim-enter: "&7Du betrittst das Gebiet von &f{owner}"
+  claim-enter-own: "&aDu betrittst dein Gebiet"
+  claim-leave: "&7Du verlässt das Gebiet und betrittst die Wildnis"
+  unclaim-success: "&aChunk &f{x}, {z} &afreigegeben. Rückerstattung: &6{refund} {currency}&a."
+  unclaim-none: "&cDieser Chunk ist nicht geclaimt."
+  unclaim-not-yours: "&cDieser Chunk gehört nicht dir."
+  claim-player-unknown: "&cSpieler &f{player} &cnicht gefunden (er muss schon einmal auf dem Server gewesen sein)."
+  trust-usage: "&cBenutzung: &f/chunk trust <Spieler>"
+  untrust-usage: "&cBenutzung: &f/chunk untrust <Spieler>"
+  trust-self: "&cDu kannst dir nicht selbst vertrauen."
+  trust-already: "&e{player} &7hat schon Rechte in deinen Chunks."
+  trust-added: "&f{player} &adarf jetzt in all deinen Chunks bauen."
+  trust-notify: "&f{owner} &7hat dir Rechte in seinen Chunks gegeben."
+  untrust-removed: "&f{player} &7hat keine Rechte mehr in deinen Chunks."
+  untrust-not: "&c{player} &7steht nicht auf deiner Liste."
+  trust-list: "&7Vertraute Spieler (&f{count}&7): &f{list}"
+  trust-list-empty: "&7Du hast noch niemandem vertraut. &f/chunk trust <Spieler>"
+  settings-changed: "&e{setting}: {state}"
+  settings-not-own: "&cDu musst dafür in deinem eigenen Chunk stehen."
+  settings-all: "&aEinstellungen auf &f{count} &aChunks angewendet."
+  claim-list: "&7Deine Chunks (&f{count}&7/&f{max}&7): {list} &7| Nächster: &6{next} {currency}"
+  claim-list-empty: "&7Du hast noch keine Chunks. &f/claimchunk"
+  claim-info: "&7Chunk &f{x}, {z} &7gehört &f{owner} &7(&f{trusted} &7vertraute Spieler)."
+  claim-info-free: "&7Chunk &f{x}, {z} &7ist frei. Preis für deinen nächsten Chunk: &6{price} {currency}&7. &f/claimchunk"
+  chunk-help: "&7/claimchunk &8- &fChunk claimen &7/chunk settings|trust|untrust|trusted|unclaim|list|info|border"
+  luck-start: "&e&lGlücks-Event! &7Alle Drop-Chancen sind für &f{minutes} Minuten &7um das &a{factor}-fache &7erhöht. Viel Erfolg beim Abbauen!"
+  luck-end: "&7Das Glücks-Event ist vorbei."
+  luck-bossbar: "&e&lGlücks-Event &7x{factor} &8- &f{time}"
+  luck-status: "&7Glücks-Event aktiv: &ax{factor} &7(noch &f{time}&7)."
+  luck-none: "&7Aktuell läuft kein Glücks-Event."
+  luck-stopped: "&aGlücks-Event beendet."
+  luck-usage: "&cBenutzung: &f/crystalhunt luck start <Minuten> [Faktor] &7| &f/crystalhunt luck stop &7| &f/crystalhunt luck status"
+  luck-invalid: "&cMinuten: 1-{maxminutes}, Faktor: 1-{maxfactor}."
+  recipes-header: "&bCrystal-Schmiede &7(am Handwerkstisch, Form wie angegeben, Basis-Item in der Mitte):"
+  recipes-footer: "&7Die Rezepte stehen auch im Rezeptbuch. M = Mythic, L = Legendary, B = Basis-Item."
+  recipes-none: "&cEs gibt keine Crystal-Rezepte."
+  usage-item: "&cBenutzung: &f/crystalhunt item <Spieler> <Item>"
+  item-given: "&a{item} &7an &f{player} &7gegeben."
+  unknown-item: "&cUnbekanntes Item: &f{item}"

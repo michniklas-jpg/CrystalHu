@@ -1,5 +1,5 @@
 name: CrystalHunt
-version: 1.0.0
+version: 1.1.0
 main: de.crystalhunt.CrystalHunt
 api-version: '26.3'
 author: Claude
@@ -7,9 +7,23 @@ description: Kristalle beim Erzabbau finden, sammeln, verkaufen und upgraden.
 commands:
   crystal:
     description: Crystal Hunt Hauptmenü und Befehle
-    usage: /crystal [shop|stats|top|title|particle|reload|give|coins|admin]
+    usage: /crystal [shop|stats|top|title|particle|recipes|luck|reload|give|item|coins|admin]
     aliases: [crystals, crystalhunt]
+  claimchunk:
+    description: Claimt den Chunk, in dem du stehst
+    usage: /claimchunk
+    aliases: [claim]
+  chunk:
+    description: Chunk-Verwaltung (trust, untrust, settings, unclaim, list, info)
+    usage: /chunk <settings|trust|untrust|trusted|unclaim|list|info|border>
+    aliases: [chunks]
 permissions:
+  crystalhunt.claim:
+    description: Chunks claimen und verwalten
+    default: true
+  crystalhunt.claim.bypass:
+    description: In fremden Chunks bauen
+    default: op
   crystalhunt.use:
     description: Kristalle finden und das Menü benutzen
     default: true

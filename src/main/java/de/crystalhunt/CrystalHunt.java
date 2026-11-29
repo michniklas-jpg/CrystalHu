@@ -9,6 +9,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -57,6 +59,9 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
     private Items items;
     private Rewards rewards;
     private Gui gui;
+    private Claims claims;
+    private CraftItems craftItems;
+    private Luck luck;
     private BukkitTask saveTask;
 
     private final Map<String, Long> boardTime = new HashMap<>();
@@ -78,13 +83,25 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         rewards = new Rewards(this);
         gui = new Gui(this);
         store = new DataStore(this);
+        claims = new Claims(this);
+        craftItems = new CraftItems(this);
+        luck = new Luck(this);
         loadSettings();
         store.loadAll();
+        claims.load();
 
         for (Player p : Bukkit.getOnlinePlayers()) store.getOrCreate(p);
 
         Bukkit.getPluginManager().registerEvents(new Mining(this), this);
         Bukkit.getPluginManager().registerEvents(gui, this);
+        Bukkit.getPluginManager().registerEvents(claims, this);
+        Bukkit.getPluginManager().registerEvents(luck, this);
+        for (String c : new String[]{"claimchunk", "chunk"}) {
+            if (getCommand(c) != null) {
+                getCommand(c).setExecutor(claims);
+                getCommand(c).setTabCompleter(claims);
+            }
+        }
         if (getCommand("crystal") != null) {
             getCommand("crystal").setExecutor(this);
             getCommand("crystal").setTabCompleter(this);
@@ -97,12 +114,18 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
     public void onDisable() {
         if (saveTask != null) saveTask.cancel();
         if (store != null) store.saveDirty(true);
+        if (claims != null) claims.save(true);
+        if (luck != null) luck.shutdown();
+        if (craftItems != null) craftItems.unregister();
     }
 
     private void startSaveTask() {
         if (saveTask != null) saveTask.cancel();
         long ticks = Math.max(30, getConfig().getInt("performance.save-interval-seconds", 300)) * 20L;
-        saveTask = Bukkit.getScheduler().runTaskTimer(this, () -> store.saveDirty(false), ticks, ticks);
+        saveTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
+            store.saveDirty(false);
+            claims.saveIfDirty();
+        }, ticks, ticks);
     }
 
     // ------------------------------------------------------------------
@@ -125,7 +148,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
                 Material mat = Material.matchMaterial(s.getString("material", "QUARTZ"));
                 if (mat == null || mat.isAir()) mat = Material.QUARTZ;
                 String model = s.getString("item-model", "");
-                NamespacedKey modelKey = model.isEmpty() ? null : NamespacedKey.fromString(model);
+                NamespacedKey modelKey = model.isEmpty() || !Pack.enabled(this) ? null : NamespacedKey.fromString(model);
                 double weight = Math.max(0.0, s.getDouble("chance", 1.0));
                 String name = s.getString("name", id);
                 String color = s.getString("color", "&f");
@@ -183,6 +206,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         while (maxLevel < configured && upgrades.containsKey(maxLevel + 1)) maxLevel++;
 
         rewards.reload();
+        craftItems.reload();
         boardCache.clear();
         boardTime.clear();
     }
@@ -205,6 +229,18 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
 
     Gui gui() {
         return gui;
+    }
+
+    Claims claims() {
+        return claims;
+    }
+
+    CraftItems craftItems() {
+        return craftItems;
+    }
+
+    Luck luck() {
+        return luck;
     }
 
     String secret() {
@@ -276,10 +312,21 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         return !crystals.isEmpty();
     }
 
-    /** Aktuelle Drop-Chance in Prozent für einen Erzabbau. Immer unter der Obergrenze. */
+    /** Aktuelle Drop-Chance in Prozent für einen Erzabbau (ohne Item-Bonus). */
     double chance(PlayerData d, double oreMultiplier) {
-        double c = baseChance * oreMultiplier + upgradeBonus(Math.min(d.upgrade, maxLevel));
-        return Math.max(0.0, Math.min(maxChance, c));
+        return chance(d, oreMultiplier, 0.0);
+    }
+
+    /**
+     * Drop-Chance mit Item-Bonus und Glücks-Faktor. Ohne Glücks-Event gilt die harte Obergrenze
+     * (max-chance-percent), mit Glücks-Event luck.max-chance-percent. Nie über 100 %.
+     */
+    double chance(PlayerData d, double oreMultiplier, double itemBonus) {
+        double f = luck.factor();
+        double c = (baseChance * oreMultiplier + upgradeBonus(Math.min(d.upgrade, maxLevel)) + itemBonus) * f;
+        double cap = maxChance;
+        if (f > 1.0) cap = Math.max(cap, Math.min(100.0, getConfig().getDouble("luck.max-chance-percent", 75.0)));
+        return Math.max(0.0, Math.min(cap, c));
     }
 
     Crystal pickCrystal(Random random) {
@@ -362,8 +409,13 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         boolean admin = sender.hasPermission("crystalhunt.admin");
 
+        if (sub.equals("luck")) {
+            luckCommand(sender, args, admin);
+            return true;
+        }
+
         // Admin-Befehle
-        if (sub.equals("reload") || sub.equals("give") || sub.equals("coins") || sub.equals("admin")) {
+        if (sub.equals("reload") || sub.equals("give") || sub.equals("coins") || sub.equals("admin") || sub.equals("item")) {
             if (!admin) {
                 send(sender, "no-permission");
                 return true;
@@ -377,6 +429,8 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
                 give(sender, args);
             } else if (sub.equals("coins")) {
                 coins(sender, args);
+            } else if (sub.equals("item")) {
+                giveItem(sender, args);
             } else {
                 if (!(sender instanceof Player p)) {
                     send(sender, "only-player");
@@ -402,9 +456,100 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
             case "top" -> gui.open(player, Gui.Type.TOP, "total");
             case "title" -> cosmetic(player, args, true);
             case "particle" -> cosmetic(player, args, false);
+            case "recipes", "rezepte", "schmiede" -> recipes(player);
             default -> gui.open(player, Gui.Type.MAIN, "");
         }
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Glücks-Event und Crystal-Schmiede
+    // ------------------------------------------------------------------
+
+    /** /crystalhunt luck start <Minuten> [Faktor] | stop | status */
+    private void luckCommand(CommandSender sender, String[] args, boolean admin) {
+        String action = args.length < 2 ? "status" : args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "status" -> {
+                if (luck.active()) {
+                    send(sender, "luck-status", "factor", Luck.fmt(luck.factor()), "time", Luck.time(luck.remainingSeconds()));
+                } else {
+                    send(sender, "luck-none");
+                }
+            }
+            case "stop" -> {
+                if (!admin) {
+                    send(sender, "no-permission");
+                } else if (!luck.active()) {
+                    send(sender, "luck-none");
+                } else {
+                    luck.stop(true);
+                    send(sender, "luck-stopped");
+                }
+            }
+            case "start" -> {
+                if (!admin) {
+                    send(sender, "no-permission");
+                    return;
+                }
+                int maxMinutes = Math.max(1, getConfig().getInt("luck.max-minutes", 720));
+                double maxFactor = Math.max(1.0, getConfig().getDouble("luck.max-factor", 50.0));
+                int minutes;
+                double factor = Math.max(1.0, getConfig().getDouble("luck.default-factor", 2.0));
+                try {
+                    if (args.length < 3) {
+                        send(sender, "luck-usage");
+                        return;
+                    }
+                    minutes = Integer.parseInt(args[2].toLowerCase(Locale.ROOT).replace("min", "").replace("m", ""));
+                    if (args.length >= 4) factor = Double.parseDouble(args[3].replace(',', '.').replace("x", ""));
+                } catch (NumberFormatException ex) {
+                    send(sender, "luck-usage");
+                    return;
+                }
+                if (minutes < 1 || minutes > maxMinutes || factor < 1.0 || factor > maxFactor) {
+                    send(sender, "luck-invalid", "maxminutes", String.valueOf(maxMinutes), "maxfactor", Luck.fmt(maxFactor));
+                    return;
+                }
+                luck.start(minutes, factor);
+            }
+            default -> send(sender, "luck-usage");
+        }
+    }
+
+    private void recipes(Player p) {
+        List<String> ids = craftItems.ids();
+        if (ids.isEmpty()) {
+            send(p, "recipes-none");
+            return;
+        }
+        send(p, "recipes-header");
+        for (String id : ids) {
+            ItemStack it = craftItems.create(id);
+            String name = it == null ? id : LegacyComponentSerializer.legacyAmpersand()
+                    .serialize(it.getItemMeta().displayName());
+            p.sendMessage(Text.c("&8» " + name + " &8- &7" + craftItems.recipeText(id)));
+        }
+        send(p, "recipes-footer");
+    }
+
+    private void giveItem(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            send(sender, "usage-item");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            send(sender, "unknown-player", "player", args[1]);
+            return;
+        }
+        ItemStack it = craftItems.create(args[2].toLowerCase(Locale.ROOT));
+        if (it == null) {
+            send(sender, "unknown-item", "item", args[2]);
+            return;
+        }
+        items.give(target, it);
+        send(sender, "item-given", "item", args[2], "player", target.getName());
     }
 
     private void give(CommandSender sender, String[] args) {
@@ -510,12 +655,27 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         String cur = args[args.length - 1].toLowerCase(Locale.ROOT);
 
         if (args.length == 1) {
-            List<String> subs = new ArrayList<>(List.of("shop", "stats", "top", "title", "particle"));
-            if (admin) subs.addAll(List.of("reload", "give", "coins", "admin"));
+            List<String> subs = new ArrayList<>(List.of("shop", "stats", "top", "title", "particle", "recipes", "luck"));
+            if (admin) subs.addAll(List.of("reload", "give", "coins", "admin", "item"));
             for (String s : subs) if (s.startsWith(cur)) out.add(s);
             return out;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("luck")) {
+            if (args.length == 2) {
+                for (String x : admin ? List.of("start", "stop", "status") : List.of("status")) if (x.startsWith(cur)) out.add(x);
+            } else if (admin && args[1].equalsIgnoreCase("start")) {
+                if (args.length == 3) out.addAll(List.of("5", "10", "30", "60"));
+                else if (args.length == 4) out.addAll(List.of("2", "5", "10"));
+            }
+            return out;
+        }
+        if (sub.equals("item")) {
+            if (!admin) return Collections.emptyList();
+            if (args.length == 2) return players(cur);
+            if (args.length == 3) for (String id : craftItems.ids()) if (id.startsWith(cur)) out.add(id);
+            return out;
+        }
         if (sub.equals("give")) {
             if (!admin) return Collections.emptyList();
             if (args.length == 2) return players(cur);

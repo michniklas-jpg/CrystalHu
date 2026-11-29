@@ -83,7 +83,7 @@ final class Mining implements Listener {
         PlayerData d = plugin.store().get(p.getUniqueId());
         if (d == null) return;
 
-        double chance = plugin.chance(d, mult);
+        double chance = plugin.chance(d, mult, plugin.craftItems().bonusOf(p));
         if (chance <= 0 || random.nextDouble() * 100.0 >= chance) return;
 
         // Begrenzung pro Minute gegen Maschinen/Makros
@@ -92,7 +92,7 @@ final class Mining implements Listener {
             d.windowStart = now;
             d.windowFinds = 0;
         }
-        if (d.windowFinds >= plugin.maxFindsPerMinute()) return;
+        if (d.windowFinds >= plugin.maxFindsPerMinute() * (plugin.luck().active() ? Math.max(1, plugin.getConfig().getInt("luck.find-cap-multiplier", 3)) : 1)) return;
         d.windowFinds++;
 
         Crystal c = plugin.pickCrystal(random);
@@ -186,6 +186,7 @@ final class Mining implements Listener {
     /** Kristalle lassen sich nicht in Vanilla-Items umcraften. */
     @EventHandler
     public void onCraft(PrepareItemCraftEvent e) {
+        if (e.getRecipe() instanceof org.bukkit.Keyed k && plugin.craftItems().owns(k.getKey())) return;
         for (ItemStack it : e.getInventory().getMatrix()) {
             if (it != null && it.hasItemMeta() && plugin.items().crystalOf(it) != null) {
                 e.getInventory().setResult(null);
@@ -197,6 +198,7 @@ final class Mining implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         plugin.store().getOrCreate(e.getPlayer());
+        plugin.craftItems().discover(e.getPlayer());
     }
 
     @EventHandler

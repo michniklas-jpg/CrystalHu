@@ -1,5 +1,7 @@
 package de.crystalhunt;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,7 +25,7 @@ import java.util.UUID;
 /** Alle Menüs: Hauptmenü, Inventar, Shop, Upgrades, Collection, Top, Statistiken, Admin. */
 final class Gui implements Listener {
 
-    enum Type { MAIN, INVENTORY, SHOP, CONFIRM, UPGRADES, COLLECTION, TOP, STATS, ADMIN }
+    enum Type { MAIN, INVENTORY, SHOP, CONFIRM, UPGRADES, COLLECTION, TOP, STATS, ADMIN, CLAIMS }
 
     /** Markiert unsere Menüs. */
     static final class Menu implements InventoryHolder {
@@ -63,7 +65,7 @@ final class Gui implements Listener {
         int size = switch (type) {
             case MAIN -> 45;
             case TOP -> 54;
-            case CONFIRM, ADMIN -> 27;
+            case CONFIRM, ADMIN, CLAIMS -> 27;
             default -> 36;
         };
         String title = switch (type) {
@@ -76,9 +78,15 @@ final class Gui implements Listener {
             case TOP -> "&8» &bTop Spieler";
             case STATS -> "&8» &bStatistiken";
             case ADMIN -> "&8» &cAdmin-Menü";
+            case CLAIMS -> "&8» &bChunk-Claims";
         };
         Menu m = new Menu(type, data);
-        m.inv = Bukkit.createInventory(m, size, Text.c(title));
+        Component comp = Text.c(title);
+        if (Pack.enabled(plugin)) {
+            comp = Component.text(Pack.glyphs(size), NamedTextColor.WHITE)
+                    .append(Text.c("&f" + Text.strip(title)));
+        }
+        m.inv = Bukkit.createInventory(m, size, comp);
         render(p, plugin.store().getOrCreate(p), m);
         p.openInventory(m.inv);
     }
@@ -104,6 +112,7 @@ final class Gui implements Listener {
             case TOP -> renderTop(d, m, inv);
             case STATS -> renderStats(d, inv);
             case ADMIN -> renderAdmin(inv);
+            case CLAIMS -> renderClaims(p, d, inv);
         }
         if (m.type != Type.MAIN) {
             inv.setItem(back(inv), it(Material.ARROW, "&7« Zurück", "&8Zum Hauptmenü"));
@@ -113,8 +122,8 @@ final class Gui implements Listener {
 
     /** Glasscheiben als Rahmen und Hintergrund. */
     private void decorate(Inventory inv) {
-        ItemStack edge = it(Material.CYAN_STAINED_GLASS_PANE, " ");
-        ItemStack bg = it(Material.BLACK_STAINED_GLASS_PANE, " ");
+        ItemStack edge = plugin.items().hide(it(Material.CYAN_STAINED_GLASS_PANE, " "));
+        ItemStack bg = plugin.items().hide(it(Material.BLACK_STAINED_GLASS_PANE, " "));
         int rows = inv.getSize() / 9;
         for (int i = 0; i < inv.getSize(); i++) {
             if (inv.getItem(i) != null) continue;
@@ -148,6 +157,7 @@ final class Gui implements Listener {
         inv.setItem(29, it(Material.BOOKSHELF, "&6» Crystal Collection", "&7Entdecke alle Kristalle.", " ", click));
         inv.setItem(31, it(Material.GOLDEN_HELMET, "&e» Top Spieler", "&7Die besten Kristallsammler.", " ", click));
         inv.setItem(33, it(Material.WRITABLE_BOOK, "&f» Statistiken", "&7Deine Funde und Rekorde.", " ", click));
+        inv.setItem(38, it(Material.GRASS_BLOCK, "&a» Chunk-Claims", "&7Claime Chunks und schütze dein Gebiet.", " ", click));
         inv.setItem(40, it(Material.BARRIER, "&cSchließen"));
     }
 
@@ -467,6 +477,7 @@ final class Gui implements Listener {
                 else if (slot == 29) open(p, Type.COLLECTION, "");
                 else if (slot == 31) open(p, Type.TOP, "total");
                 else if (slot == 33) open(p, Type.STATS, "");
+                else if (slot == 38) open(p, Type.CLAIMS, "");
                 else return;
                 plugin.playSound(p, "ui.button.click", 0.5f, 1.2f);
             }
@@ -484,6 +495,7 @@ final class Gui implements Listener {
                 }
             }
             case ADMIN -> clickAdmin(p, m, slot);
+            case CLAIMS -> clickClaims(p, slot);
             default -> { }
         }
     }
@@ -591,5 +603,92 @@ final class Gui implements Listener {
             plugin.store().saveDirty(false);
             plugin.send(p, "saved");
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Chunk-Claims
+    // ------------------------------------------------------------------
+
+    private void renderClaims(Player p, PlayerData d, Inventory inv) {
+        Claims cl = plugin.claims();
+        Claims.Claim c = cl.at(p.getLocation());
+        boolean mine = c != null && c.owner.equals(p.getUniqueId());
+        int owned = cl.countOf(p.getUniqueId());
+        int cx = p.getLocation().getBlockX() >> 4;
+        int cz = p.getLocation().getBlockZ() >> 4;
+        String cur = plugin.currencySymbol() + " ";
+
+        inv.setItem(4, it(Material.GOLD_INGOT, balance(d),
+                "&7Deine Chunks: &e" + owned + "&7/&e" + cl.maxClaims(),
+                "&7Nächster Chunk: &6" + cur + Text.num(cl.price(owned))));
+
+        if (c == null) {
+            inv.setItem(10, it(Material.GRASS_BLOCK, "&a» Chunk claimen",
+                    "&7Chunk: &f" + cx + ", " + cz,
+                    "&7Preis: &6" + cur + Text.num(cl.price(owned)),
+                    " ", "&eKlicke zum Claimen"));
+        } else if (mine) {
+            inv.setItem(10, it(Material.TNT_MINECART, "&c» Chunk freigeben",
+                    "&7Chunk: &f" + cx + ", " + cz,
+                    "&7Rückerstattung: &6" + cur + Text.num(cl.refund(owned - 1)),
+                    " ", "&eKlicke zum Freigeben"));
+        } else {
+            inv.setItem(10, it(Material.BARRIER, "&cChunk belegt",
+                    "&7Dieser Chunk gehört &f" + cl.nameOf(c.owner) + "&7."));
+        }
+
+        Claims.Flag[] flags = Claims.Flag.values();
+        for (int i = 0; i < flags.length; i++) {
+            Claims.Flag f = flags[i];
+            if (mine) {
+                boolean on = c.allowed.contains(f);
+                inv.setItem(12 + i, plugin.items().display(f.icon, "&e" + f.label + ": " + cl.stateText(on),
+                        Arrays.asList("&7" + f.desc, " ", on ? "&7Aktuell: &aerlaubt" : "&7Aktuell: &ageschützt",
+                                "&eKlicke zum Umschalten"), on));
+            } else {
+                inv.setItem(12 + i, it(Material.GRAY_DYE, "&8" + f.label,
+                        "&7Stelle dich in deinen", "&7eigenen Chunk, um das", "&7zu ändern."));
+            }
+        }
+
+        List<String> trusted = cl.trustedNames(p.getUniqueId());
+        List<String> lore = new ArrayList<>();
+        lore.add("&7Diese Spieler dürfen in allen");
+        lore.add("&7deinen Chunks bauen:");
+        if (trusted.isEmpty()) lore.add("&8Niemand");
+        for (String n : trusted) lore.add("&f- " + n);
+        lore.add(" ");
+        lore.add("&8/chunk trust <Name>");
+        lore.add("&8/chunk untrust <Name>");
+        inv.setItem(19, plugin.items().display(Material.PLAYER_HEAD, "&b» Vertraute Spieler", lore, false));
+
+        inv.setItem(20, it(Material.NETHER_STAR, "&d» Auf alle Chunks anwenden",
+                "&7Kopiert die Schalter dieses Chunks", "&7auf alle deine Chunks.", " ", "&eKlicke zum Anwenden"));
+        inv.setItem(21, it(Material.SPYGLASS, "&f» Grenzen anzeigen", "&7Zeigt kurz die Chunk-Grenzen."));
+    }
+
+    private void clickClaims(Player p, int slot) {
+        Claims cl = plugin.claims();
+        if (slot == 10) {
+            Claims.Claim c = cl.at(p.getLocation());
+            if (c == null) cl.claimHere(p);
+            else if (c.owner.equals(p.getUniqueId())) cl.unclaimHere(p, false);
+            else return;
+        } else if (slot >= 12 && slot < 12 + Claims.Flag.values().length) {
+            cl.toggle(p, Claims.Flag.values()[slot - 12]);
+        } else if (slot == 19) {
+            p.closeInventory();
+            cl.sendTrusted(p);
+            return;
+        } else if (slot == 20) {
+            cl.applyAll(p);
+        } else if (slot == 21) {
+            p.closeInventory();
+            cl.showBorder(p);
+            return;
+        } else {
+            return;
+        }
+        open(p, Type.CLAIMS, "");
     }
 }

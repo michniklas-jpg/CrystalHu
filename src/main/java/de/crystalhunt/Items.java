@@ -178,7 +178,7 @@ final class Items {
         if (s.getBoolean("unbreakable", false)) meta.setUnbreakable(true);
         if (s.getBoolean("glow", false)) meta.setEnchantmentGlintOverride(true);
         String model = s.getString("item-model", "");
-        if (!model.isEmpty()) {
+        if (!model.isEmpty() && Pack.enabled(plugin)) {
             NamespacedKey mk = NamespacedKey.fromString(model);
             if (mk != null) meta.setItemModel(mk);
         }
@@ -189,6 +189,11 @@ final class Items {
         if (s.getBoolean("mystery-crate", false)) pdc.set(crateKey, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** Unsichtbares Modell für Füll-Items (nur mit Resource-Pack), damit das Menü-Hintergrundbild durchscheint. */
+    ItemStack hide(ItemStack item) {
+        return Pack.hide(plugin, item);
     }
 
     boolean isCrate(ItemStack item) {
