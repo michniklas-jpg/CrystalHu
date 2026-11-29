@@ -1,0 +1,390 @@
+# ============================================================
+#  CrystalHunt - Konfiguration   (Farben mit &, z. B. &b = Aqua)
+# ============================================================
+
+# Währung (intern, wird beim Verkauf von Kristallen verdient)
+currency:
+  name: "Crystal-Coins"
+  symbol: "⛁"
+
+# Sicherheit: Wird automatisch erzeugt. NICHT weitergeben und nicht ändern,
+# sonst werden alle bisherigen Crystal-Items ungültig!
+security:
+  secret: ""
+
+# ------------------------------------------------------------
+#  Drops beim Erzabbau
+# ------------------------------------------------------------
+drop:
+  # Chance in Prozent pro Erz (wird mit dem Faktor des Erzes unten multipliziert)
+  base-chance-percent: 3.0
+  # Absolute Obergrenze der Chance pro Erz (inkl. Upgrades). Hart begrenzt auf 50.
+  max-chance-percent: 25.0
+  # Welten, in denen keine Kristalle droppen
+  disabled-worlds: []
+  # Erz -> Faktor. Fortune hat keinen Einfluss. Selbst platzierte Erze zählen nicht.
+  ores:
+    COAL_ORE: 0.3
+    DEEPSLATE_COAL_ORE: 0.3
+    COPPER_ORE: 0.4
+    DEEPSLATE_COPPER_ORE: 0.4
+    IRON_ORE: 0.6
+    DEEPSLATE_IRON_ORE: 0.6
+    GOLD_ORE: 1.0
+    DEEPSLATE_GOLD_ORE: 1.0
+    NETHER_GOLD_ORE: 0.5
+    REDSTONE_ORE: 0.8
+    DEEPSLATE_REDSTONE_ORE: 0.8
+    LAPIS_ORE: 0.8
+    DEEPSLATE_LAPIS_ORE: 0.8
+    NETHER_QUARTZ_ORE: 0.5
+    DIAMOND_ORE: 1.5
+    DEEPSLATE_DIAMOND_ORE: 1.5
+    EMERALD_ORE: 1.5
+    DEEPSLATE_EMERALD_ORE: 1.5
+    ANCIENT_DEBRIS: 3.0
+
+# ------------------------------------------------------------
+#  Kristalle (Reihenfolge = Seltenheit, vom häufigsten zum seltensten)
+#  chance = Gewicht beim Auslosen (relativ zueinander)
+#  value  = Verkaufspreis
+#  item-model: optional, z. B. "crystalhunt:common" (nur mit Resource-Pack!)
+#              Ohne Resource-Pack leer lassen, die Kristalle nutzen dann die Materialien unten.
+# ------------------------------------------------------------
+crystals:
+  common:
+    name: "Common Crystal"
+    color: "&f"
+    material: QUARTZ
+    item-model: ""
+    glow: false
+    chance: 50
+    value: 10
+    lore:
+      - "&7Ein schlichter, weißer Kristall."
+      - "&8Seltenheit: &fCommon"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&7Du hast einen &fCommon Crystal &7gefunden!"
+    effects:
+      sound: "entity.item.pickup"
+      volume: 0.4
+      pitch: 1.4
+      particle: ""
+      particle-count: 0
+      actionbar: false
+      broadcast: false
+  uncommon:
+    name: "Uncommon Crystal"
+    color: "&a"
+    material: EMERALD
+    item-model: ""
+    glow: false
+    chance: 28
+    value: 25
+    lore:
+      - "&7Ein grün schimmernder Kristall."
+      - "&8Seltenheit: &aUncommon"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&7Du hast einen &aUncommon Crystal &7gefunden!"
+    effects:
+      sound: "entity.experience_orb.pickup"
+      volume: 0.5
+      pitch: 1.2
+      particle: ""
+      particle-count: 0
+      actionbar: false
+      broadcast: false
+  rare:
+    name: "Rare Crystal"
+    color: "&9"
+    material: LAPIS_LAZULI
+    item-model: ""
+    glow: true
+    chance: 14
+    value: 75
+    lore:
+      - "&7Ein tiefblauer, seltener Kristall."
+      - "&8Seltenheit: &9Rare"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&7Du hast einen &9Rare Crystal &7gefunden!"
+    effects:
+      sound: "entity.player.levelup"
+      volume: 0.6
+      pitch: 1.5
+      particle: "HAPPY_VILLAGER"
+      particle-count: 8
+      actionbar: true
+      broadcast: false
+  epic:
+    name: "Epic Crystal"
+    color: "&5"
+    material: AMETHYST_SHARD
+    item-model: ""
+    glow: true
+    chance: 6
+    value: 200
+    lore:
+      - "&7Ein violett leuchtender Kristall."
+      - "&8Seltenheit: &5Epic"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&7Du hast einen &5Epic Crystal &7gefunden!"
+    effects:
+      sound: "block.amethyst_block.resonate"
+      volume: 0.8
+      pitch: 1.0
+      particle: "WITCH"
+      particle-count: 14
+      actionbar: true
+      broadcast: false
+  legendary:
+    name: "Legendary Crystal"
+    color: "&6"
+    material: GOLD_NUGGET
+    item-model: ""
+    glow: true
+    chance: 1.8
+    value: 750
+    lore:
+      - "&7Ein goldener Kristall voller Macht."
+      - "&8Seltenheit: &6Legendary"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&6WOW! Du hast einen Legendary Crystal gefunden!"
+    effects:
+      sound: "ui.toast.challenge_complete"
+      volume: 0.9
+      pitch: 1.0
+      particle: "TOTEM_OF_UNDYING"
+      particle-count: 25
+      actionbar: true
+      broadcast: false
+  mythic:
+    name: "Mythic Crystal"
+    color: "&c"
+    material: RED_DYE
+    item-model: ""
+    glow: true
+    chance: 0.2
+    value: 3000
+    lore:
+      - "&7Ein blutroter Kristall - eine Legende."
+      - "&8Seltenheit: &cMythic"
+      - " "
+      - "&7Wert: &6{value} {currency}"
+    message: "&c&lUNGLAUBLICH! &cDu hast einen Mythic Crystal gefunden!"
+    broadcast-message: "&c&l✦ &6{player} &7hat einen &cMythic Crystal &7gefunden!"
+    effects:
+      sound: "entity.ender_dragon.growl"
+      volume: 0.7
+      pitch: 1.2
+      particle: "TOTEM_OF_UNDYING"
+      particle-count: 40
+      actionbar: true
+      broadcast: true
+
+# ------------------------------------------------------------
+#  Shop
+# ------------------------------------------------------------
+shop:
+  # Faktor auf alle Verkaufspreise (z. B. 2.0 für ein Doppel-Coins-Event)
+  sell-multiplier: 1.0
+  # Optional: Befehle, die bei jedem Verkauf zusätzlich laufen, um eine andere Wirtschaft
+  # zu bezahlen. Platzhalter: {player} {amount}  Beispiel: "eco give {player} {amount}"
+  payout-commands: []
+
+# ------------------------------------------------------------
+#  Upgrades: Bonus in Prozentpunkten auf die Drop-Chance (gilt NICHT kumulativ -
+#  Stufe 5 gibt insgesamt +5, nicht +15). Die Obergrenze drop.max-chance-percent gilt immer.
+# ------------------------------------------------------------
+upgrades:
+  max-level: 5
+  levels:
+    1:
+      bonus: 1.0
+      price: 500
+    2:
+      bonus: 2.0
+      price: 1500
+    3:
+      bonus: 3.0
+      price: 4000
+    4:
+      bonus: 4.0
+      price: 10000
+    5:
+      bonus: 5.0
+      price: 25000
+
+# ------------------------------------------------------------
+#  Anti-Exploit und Performance
+# ------------------------------------------------------------
+anti-exploit:
+  # Mehr Funde pro Minute werden ignoriert (schützt vor Maschinen/Makros)
+  max-finds-per-minute: 12
+
+performance:
+  # Wie oft geänderte Spielerdaten gespeichert werden (Sekunden, mindestens 30)
+  save-interval-seconds: 300
+
+leaderboard:
+  # Wie lange eine Rangliste zwischengespeichert wird (Sekunden)
+  cache-seconds: 30
+
+cosmetics:
+  # Anzahl der Partikel für den gewählten Partikel-Effekt bei einem Fund (max. 40)
+  particle-count: 12
+
+# ------------------------------------------------------------
+#  Besondere Belohnungen
+#  trigger:  FIND        = Chance bei einem Fund des Kristalls "rarity" (ANY = jeder)
+#            COLLECTION  = einmalig, wenn alle Kristalle entdeckt wurden
+#  type:     ITEM | COMMAND | TITLE | PARTICLE | COINS
+#  once:     nur einmal pro Spieler
+#  Mit enabled: false lässt sich eine Belohnung ausschalten.
+# ------------------------------------------------------------
+rewards:
+  crystal_pickaxe:
+    enabled: true
+    display-name: "&b&lCrystal Pickaxe"
+    trigger: FIND
+    rarity: legendary
+    chance: 10
+    once: false
+    type: ITEM
+    broadcast: true
+    message: "&7Belohnung: &b&lCrystal Pickaxe &7- ein Werkzeug aus purem Kristall!"
+    item:
+      material: DIAMOND_PICKAXE
+      name: "&b&lCrystal Pickaxe"
+      lore:
+        - "&7Geschmiedet aus Legendary-Kristallen."
+        - "&8Exklusive Belohnung"
+      enchants:
+        efficiency: 6
+        unbreaking: 4
+        fortune: 3
+        mending: 1
+      glow: true
+  crystal_key:
+    enabled: false          # auf true stellen und Befehl anpassen (z. B. Crates-Plugin)
+    display-name: "&dCrystal Key"
+    trigger: FIND
+    rarity: epic
+    chance: 8
+    once: false
+    type: COMMAND
+    commands:
+      - "crate givekey {player} starter 1"
+    message: "&7Belohnung: &dCrystal Key"
+  mystery_crate:
+    enabled: true
+    display-name: "&5Mystery Crate"
+    trigger: FIND
+    rarity: epic
+    chance: 12
+    once: false
+    type: ITEM
+    message: "&7Belohnung: &5Mystery Crate &7(Rechtsklick zum Öffnen)"
+    item:
+      material: ENDER_CHEST
+      name: "&5&lMystery Crate"
+      lore:
+        - "&7Rechtsklick: Öffnet die Kiste."
+        - "&7Enthält Coins, Kristalle oder Items."
+      glow: true
+      mystery-crate: true
+  title_crystal_lord:
+    enabled: true
+    display-name: "&bKristall-Lord"
+    trigger: COLLECTION
+    type: TITLE
+    title-text: "&8[&bKristall-Lord&8]"
+    message: "&7Neuer Titel: &8[&bKristall-Lord&8] &7(&f/crystal title title_crystal_lord&7)"
+  title_mythic_finder:
+    enabled: true
+    display-name: "&cMythic-Finder"
+    trigger: FIND
+    rarity: mythic
+    chance: 100
+    once: true
+    type: TITLE
+    title-text: "&8[&cMythic-Finder&8]"
+    message: "&7Neuer Titel: &8[&cMythic-Finder&8]"
+  particle_flames:
+    enabled: true
+    display-name: "&6Flammen-Funkeln"
+    trigger: FIND
+    rarity: legendary
+    chance: 5
+    once: true
+    type: PARTICLE
+    particle: "FLAME"
+    message: "&7Neuer Partikel-Effekt: &6Flammen-Funkeln &7(&f/crystal particle particle_flames&7)"
+  cosmetic_crown:
+    enabled: true
+    display-name: "&6Kristall-Krone"
+    trigger: FIND
+    rarity: mythic
+    chance: 25
+    once: true
+    type: ITEM
+    broadcast: true
+    message: "&7Seltenes Kosmetik-Item: &6Kristall-Krone"
+    item:
+      material: GOLDEN_HELMET
+      name: "&6&lKristall-Krone"
+      lore:
+        - "&7Eine Krone aus Mythic-Kristallen."
+        - "&8Seltenes Kosmetik-Item"
+      glow: true
+
+# Inhalt der Mystery Crate (weight = relative Wahrscheinlichkeit)
+# type: COINS (min/max) | CRYSTAL (crystal, amount) | ITEM (material, amount)
+mystery-crate:
+  loot:
+    - { type: COINS, min: 200, max: 800, weight: 40 }
+    - { type: CRYSTAL, crystal: rare, amount: 2, weight: 30 }
+    - { type: CRYSTAL, crystal: epic, amount: 1, weight: 15 }
+    - { type: CRYSTAL, crystal: legendary, amount: 1, weight: 4 }
+    - { type: ITEM, material: DIAMOND, amount: 4, weight: 11 }
+
+# ------------------------------------------------------------
+#  Nachrichten (der Präfix wird automatisch vorangestellt)
+# ------------------------------------------------------------
+messages:
+  prefix: "&8[&bCrystalHunt&8] "
+  actionbar-found: "{crystal} &7gefunden!"
+  new-discovery: "&7Neu entdeckt: {crystal}&7!"
+  collection-complete: "&6&lSammlung komplett! &7Du hast alle Kristalle entdeckt."
+  reward-received: "&7Belohnung erhalten: &f{reward}"
+  reward-broadcast: "&6{player} &7hat eine seltene Belohnung erhalten: &f{reward}"
+  no-permission: "&cDazu hast du keine Berechtigung."
+  only-player: "&cDas geht nur als Spieler."
+  reloaded: "&aKonfiguration neu geladen."
+  saved: "&aDaten werden gespeichert."
+  nothing-to-sell: "&cDu hast keine passenden Kristalle zum Verkaufen."
+  sold-one: "&7Verkauft: &e{amount}x {crystal} &7für &6{price} {currency}&7."
+  sold-all: "&7Verkauft: &e{amount} Kristalle &7für &6{price} {currency}&7."
+  not-enough: "&cDir fehlen &e{missing} {currency}&c."
+  upgrade-bought: "&aUpgrade {level} gekauft! &7(+{bonus}% Drop-Chance)"
+  upgrade-owned: "&7Dieses Upgrade besitzt du bereits."
+  upgrade-locked: "&cKaufe zuerst Upgrade {level}."
+  unknown-player: "&cSpieler nicht gefunden: &f{player}"
+  unknown-crystal: "&cUnbekannter Kristall: &f{crystal}"
+  usage-give: "&cBenutzung: /crystal give <Spieler> <Kristall> [Anzahl]"
+  usage-coins: "&cBenutzung: /crystal coins <give|take|set> <Spieler> <Zahl>"
+  give-done: "&a{amount}x {crystal} &aan &f{player} &agegeben."
+  coins-done: "&aKontostand von &f{player}&a: &6{balance} {currency}"
+  no-titles: "&7Du besitzt noch keine Titel."
+  no-particles: "&7Du besitzt noch keine Partikel-Effekte."
+  titles-list: "&7Deine Titel: {list} &8(/crystal title <id|off>)"
+  particles-list: "&7Deine Partikel: {list} &8(/crystal particle <id|off>)"
+  not-owned: "&cDu besitzt &f{id} &cnicht."
+  title-set: "&aTitel gesetzt: &f{id}"
+  particle-set: "&aPartikel-Effekt gesetzt: &f{id}"
+  crate-opened: "&7Mystery Crate geöffnet! Inhalt: {loot}"
+  crate-empty: "&cDie Mystery Crate ist leer (Config prüfen)."
