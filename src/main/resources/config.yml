@@ -493,6 +493,17 @@ claims:
     pvp: false
     mobs: true
 
+# ============================================================
+#  Support (/support <Anliegen>)
+# ============================================================
+support:
+  enabled: true
+  cooldown-seconds: 60       # Wartezeit zwischen zwei Nachrichten (Admins ausgenommen)
+  min-length: 5
+  max-length: 250
+  log-file: true             # alle Nachrichten zusaetzlich in plugins/CrystalHunt/support.log speichern
+  discord-webhook: ""        # optional: Discord-Webhook-URL (https://discord.com/api/webhooks/...)
+
 messages:
   prefix: "&8[&bCrystalHunt&8] "
   actionbar-found: "{crystal} &7gefunden!"
@@ -582,3 +593,10 @@ messages:
   live-broadcast: "&8[&c&l● LIVE&8] &f{player} &7ist jetzt live! &eKlicke hier: "
   live-title: "&c&l● LIVE"
   live-subtitle: "&f{player} &7ist jetzt live!"
+  support-usage: "&cBenutzung: &f/support <dein Anliegen>"
+  support-disabled: "&cSupport ist gerade deaktiviert."
+  support-too-short: "&cBitte beschreibe dein Anliegen genauer (mindestens &f{min} &cZeichen)."
+  support-cooldown: "&cBitte warte noch &f{seconds} &cSekunden, bevor du wieder eine Nachricht schickst."
+  support-sent: "&aDeine Nachricht wurde ans Team geschickt. Wir melden uns bald!"
+  support-sent-offline: "&aDeine Nachricht wurde gespeichert. Gerade ist niemand vom Team online, wir melden uns bald!"
+  support-receive: "&c&l\u2709 SUPPORT &8| &e{player}&7: &f{message}"

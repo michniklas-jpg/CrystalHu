@@ -63,6 +63,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
     private CraftItems craftItems;
     private Luck luck;
     private Live live;
+    private Support support;
     private BukkitTask saveTask;
 
     private final Map<String, Long> boardTime = new HashMap<>();
@@ -88,6 +89,7 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         craftItems = new CraftItems(this);
         luck = new Luck(this);
         live = new Live(this);
+        support = new Support(this);
         live.load();
         loadSettings();
         store.loadAll();
@@ -99,9 +101,9 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
         Bukkit.getPluginManager().registerEvents(gui, this);
         Bukkit.getPluginManager().registerEvents(claims, this);
         Bukkit.getPluginManager().registerEvents(luck, this);
-        for (String c : new String[]{"claimchunk", "chunk", "live", "linklive"}) {
+        for (String c : new String[]{"claimchunk", "chunk", "live", "linklive", "support"}) {
             if (getCommand(c) != null) {
-                if (c.equals("live") || c.equals("linklive")) {
+                if (c.equals("live") || c.equals("linklive") || c.equals("support")) {
                     getCommand(c).setExecutor(this);
                 } else {
                     getCommand(c).setExecutor(claims);
@@ -413,6 +415,9 @@ public final class CrystalHunt extends JavaPlugin implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (cmd.getName().equalsIgnoreCase("support")) {
+            return support.command(sender, args);
+        }
         if (cmd.getName().equalsIgnoreCase("live") || cmd.getName().equalsIgnoreCase("linklive")) {
             return live.command(sender, cmd, args);
         }

@@ -1,5 +1,5 @@
 name: CrystalHunt
-version: 1.2.0
+version: 1.3.0
 main: de.crystalhunt.CrystalHunt
 api-version: '26.3'
 author: Claude
@@ -23,7 +23,17 @@ commands:
     description: Chunk-Verwaltung (trust, untrust, settings, unclaim, list, info)
     usage: /chunk <settings|trust|untrust|trusted|unclaim|list|info|border>
     aliases: [chunks]
+  support:
+    description: Nachricht an das Team schicken
+    usage: /support <Anliegen>
+    aliases: [helpme, ticket]
 permissions:
+  crystalhunt.support:
+    description: /support benutzen
+    default: true
+  crystalhunt.support.receive:
+    description: Support-Nachrichten der Spieler erhalten (Team)
+    default: op
   crystalhunt.live:
     description: /live benutzen
     default: op
